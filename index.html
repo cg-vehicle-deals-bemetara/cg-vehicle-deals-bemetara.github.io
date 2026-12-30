@@ -17,7 +17,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); }
 
-    /* Sticky Marketplace Header */
     header {
       position: sticky; top: 0; z-index: 50;
       background: var(--primary); color: #fff; padding: 12px 16px;
@@ -33,8 +32,6 @@
     .btn-sell { background: var(--accent); color: #111; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; text-decoration: none; }
 
     .container { max-width: 1160px; margin: 18px auto; padding: 0 14px; }
-
-    /* Category Pills */
     .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
     .cat-btn {
       background: var(--card); border: 1px solid var(--border); padding: 8px 14px;
@@ -42,11 +39,9 @@
     }
     .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Toolbar */
     .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
     .toolbar select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
 
-    /* Flipkart/OLX Grid */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -66,16 +61,18 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); }
 
-    /* Sell Section */
-    .sell-box { margin-top: 28px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+    .panel-box { margin-top: 24px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
     .form-grid input, .form-grid select { padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
 
-    /* Modal */
-    dialog { border: none; border-radius: 14px; padding: 0; max-width: 520px; width: 94%; margin: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+    dialog { border: none; border-radius: 14px; padding: 0; max-width: 540px; width: 94%; margin: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
     dialog::backdrop { background: rgba(0,0,0,.55); }
     .modal-body { padding: 16px; }
-    .modal-body img { width: 100%; height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 12px; }
+    .gallery-main { width: 100%; height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
+    .thumbs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; }
+    .thumbs img { width: 68px; height: 52px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid transparent; }
+    .thumbs img.active { border-color: var(--primary); }
+    .emi-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
   </style>
 </head>
 <body>
@@ -100,7 +97,7 @@
     <div class="cats" id="catBar"></div>
 
     <div class="toolbar">
-      <div id="countText" class="meta"></div>
+      <div id="countText" class="meta">Google Sheet se gaadiyan load ho rahi hain...</div>
       <select id="sortBy">
         <option value="new">Latest</option>
         <option value="low">Price: Low to High</option>
@@ -110,7 +107,7 @@
 
     <section class="grid" id="vehicleGrid"></section>
 
-    <section class="sell-box" id="sell-section">
+    <section class="panel-box" id="sell-section">
       <h2>Gaadi Bechein | Sell Your Vehicle</h2>
       <p class="meta">Details bhar kar direct WhatsApp par inquiry bhejein.</p>
       <form id="sellForm" class="form-grid">
@@ -139,15 +136,29 @@
 
   <script>
     const WHATSAPP_NUMBER = "919999999999"; // Apna 91 + 10-digit WhatsApp number daalein
+    // Apni Published Google Sheet CSV URL yahan paste karein:
+    const SHEET_CSV_URL = "";
     const CATEGORIES = ["All", "Bike & Scooter", "Car & SUV", "Tractor", "Commercial Vehicle", "Loading Auto", "Other Vehicles"];
 
-    // Baad mein is array ko Google Sheets / Supabase JSON fetch se replace kar sakte hain
-    const VEHICLES = [
-      { id: 1, title: "Hero Splendor Plus", category: "Bike & Scooter", price: 54000, year: 2021, km: "22,000 km", city: "Bemetara", verified: true, img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800", desc: "Single owner, insurance valid, finance available." },
-      { id: 2, title: "Mahindra Bolero Pickup", category: "Commercial Vehicle", price: 585000, year: 2020, km: "68,000 km", city: "Raipur", verified: true, img: "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=800", desc: "Good tyres, RTO papers clear." },
-      { id: 3, title: "Mahindra 575 DI XP Plus", category: "Tractor", price: 490000, year: 2022, km: "1,100 hrs", city: "Durg", verified: false, img: "https://images.unsplash.com/photo-1592805723127-29373f054d7a?w=800", desc: "Kheti ke liye ready, inspection allowed." }
+    const FALLBACK_VEHICLES = [
+      {
+        id: "1",
+        title: "Hero Splendor Plus",
+        category: "Bike & Scooter",
+        price: 54000,
+        year: "2021",
+        km: "22,000 km",
+        city: "Bemetara",
+        verified: true,
+        imgs: [
+          "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800",
+          "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800"
+        ],
+        desc: "Single owner, insurance valid, finance available."
+      }
     ];
 
+    let VEHICLES = [...FALLBACK_VEHICLES];
     let activeCat = "All";
     let savedIds = JSON.parse(localStorage.getItem("cg_saved") || "[]");
 
@@ -158,14 +169,66 @@
     const sortBy = document.getElementById("sortBy");
     const modal = document.getElementById("detailModal");
 
+    // Simple CSV parser (handles quoted values)
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cur = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && next === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === "," && !inQuotes) { row.push(cur.trim()); cur = ""; }
+        else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); row = []; cur = ""; }
+          if (ch === "\r" && next === "\n") i++;
+        } else { cur += ch; }
+      }
+      if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+      const headers = rows.shift() || [];
+      return rows.map(r => Object.fromEntries(headers.map((h, idx) => [h.toLowerCase(), r[idx] || ""])));
+    }
+
+    async function loadVehicles() {
+      if (!SHEET_CSV_URL) { render(); return; }
+      try {
+        const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
+        const csv = await res.text();
+        const rows = parseCSV(csv)
+          .filter(r => (r.active || "true").toLowerCase() !== "false" && r.title)
+          .map((r, i) => ({
+            id: r.id || String(i + 1),
+            title: r.title,
+            category: r.category || "Other Vehicles",
+            price: Number(String(r.price).replace(/[^0-9]/g, "")) || 0,
+            year: r.year || "",
+            km: r.km || "",
+            city: r.city || "CG",
+            verified: String(r.verified).toLowerCase() === "true",
+            imgs: (r.img || "").split("|").map(s => s.trim()).filter(Boolean),
+            desc: r.desc || ""
+          }));
+        if (rows.length) VEHICLES = rows;
+      } catch (err) {
+        console.error("Sheet load failed:", err);
+      }
+      render();
+    }
+
+    function fmtINR(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
+
+    function calcEMI(price, downPct = 20, rateAnnual = 10.5, months = 36) {
+      const principal = Math.max(0, price * (1 - downPct / 100));
+      const r = rateAnnual / 12 / 100;
+      const emi = (principal * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+      return Math.round(emi || 0);
+    }
+
     function renderCats() {
       catBar.innerHTML = CATEGORIES.map(c =>
         `<button class="cat-btn ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
       ).join("");
       catBar.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; render(); });
     }
-
-    function fmtINR(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
 
     function render() {
       renderCats();
@@ -183,26 +246,27 @@
       document.getElementById("countText").textContent = `${list.length} vehicles available`;
 
       if (!list.length) {
-        grid.innerHTML = `<div class="sell-box" style="grid-column:1/-1;text-align:center;">Is filter mein koi gaadi nahi mili.</div>`;
+        grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;">Is filter mein koi gaadi nahi mili.</div>`;
         return;
       }
 
       grid.innerHTML = list.map(v => {
         const isSaved = savedIds.includes(v.id);
+        const cover = v.imgs[0] || "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800";
         const waText = encodeURIComponent(`Namaste CG Vehicle Deals, mujhe ${v.title} (${fmtINR(v.price)}, ${v.city}) ki jaankari chahiye.`);
         return `
           <article class="card">
-            <div class="thumb-wrap" onclick="openModal(${v.id})">
-              <img src="${v.img}" alt="${v.title}" loading="lazy" />
+            <div class="thumb-wrap" onclick="openModal('${v.id}')">
+              <img src="${cover}" alt="${v.title}" loading="lazy" />
               <span class="badge">${v.verified ? "Verified Deal" : v.category}</span>
-              <button class="fav-btn" onclick="event.stopPropagation();toggleSave(${v.id})" title="Save">${isSaved ? "❤️" : "🤍"}</button>
+              <button class="fav-btn" onclick="event.stopPropagation();toggleSave('${v.id}')" title="Save">${isSaved ? "❤️" : "🤍"}</button>
             </div>
             <div class="card-body">
               <div class="price">${fmtINR(v.price)}</div>
               <div class="title">${v.title}</div>
               <div class="meta">${v.year} • ${v.km} • ${v.city}</div>
               <div class="card-actions">
-                <button class="btn btn-outline" onclick="openModal(${v.id})">Details</button>
+                <button class="btn btn-outline" onclick="openModal('${v.id}')">Details</button>
                 <a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}">WhatsApp</a>
               </div>
             </div>
@@ -218,20 +282,35 @@
     };
 
     window.openModal = (id) => {
-      const v = VEHICLES.find(x => x.id === id);
+      const v = VEHICLES.find(x => String(x.id) === String(id));
       if (!v) return;
+      const imgs = v.imgs.length ? v.imgs : ["https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800"];
       const waText = encodeURIComponent(`Namaste, ${v.title} (${fmtINR(v.price)}) ke baare mein baat karni hai.`);
+      const emi36 = calcEMI(v.price, 20, 10.5, 36);
+
       document.getElementById("modalContent").innerHTML = `
-        <img src="${v.img}" alt="${v.title}" />
+        <img id="mainImg" class="gallery-main" src="${imgs[0]}" alt="${v.title}" />
+        <div class="thumbs">
+          ${imgs.map((u, idx) => `<img src="${u}" class="${idx === 0 ? "active" : ""}" onclick="switchImg(this, '${u}')" />`).join("")}
+        </div>
         <h3>${v.title} — ${fmtINR(v.price)}</h3>
         <p class="meta" style="margin:6px 0">${v.category} • ${v.year} • ${v.km} • ${v.city}</p>
-        <p style="margin-bottom:14px">${v.desc}</p>
+        <p style="margin-bottom:12px">${v.desc}</p>
+        <div class="emi-box">
+          <strong>Approx EMI (20% Down, 3 yrs @ 10.5%):</strong> ${fmtINR(emi36)}/month
+        </div>
         <div style="display:flex;gap:10px">
           <a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}">WhatsApp Enquiry</a>
           <button class="btn btn-outline" onclick="document.getElementById('detailModal').close()">Band Karein</button>
         </div>
       `;
       modal.showModal();
+    };
+
+    window.switchImg = (el, url) => {
+      document.getElementById("mainImg").src = url;
+      document.querySelectorAll(".thumbs img").forEach(i => i.classList.remove("active"));
+      el.classList.add("active");
     };
 
     document.getElementById("sellForm").onsubmit = (e) => {
@@ -244,7 +323,7 @@
     };
 
     [qInput, cityFilter, sortBy].forEach(el => el.addEventListener("input", render));
-    render();
+    loadVehicles();
   </script>
 </body>
 </html>

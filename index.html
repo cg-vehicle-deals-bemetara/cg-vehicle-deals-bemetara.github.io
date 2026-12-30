@@ -1,667 +1,250 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b2345">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CG VEHICLE DEALS | Buy & Sell Used Vehicles</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --accent: #ff9f00;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); }
 
-<title>CG Vehicle Deals | Buy & Sell Used Vehicles in Chhattisgarh</title>
-<meta name="description" content="छत्तीसगढ़ में पुरानी कार, बाइक, ट्रैक्टर और कमर्शियल वाहन खरीदें और बेचें। CG Vehicle Deals - Buy Sell Trust.">
+    /* Sticky Marketplace Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--primary); color: #fff; padding: 12px 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    }
+    .nav-wrap { max-width: 1160px; margin: auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .brand { font-weight: 800; letter-spacing: .5px; font-size: 1.1rem; }
+    .brand span { display: block; font-size: .72rem; opacity: .85; font-weight: 500; }
+    .search-bar { display: flex; flex: 1; min-width: 240px; max-width: 540px; background: #fff; border-radius: 8px; overflow: hidden; }
+    .search-bar input, .search-bar select { border: none; padding: 10px 12px; outline: none; font-size: .92rem; color: var(--text); }
+    .search-bar input { flex: 1; }
+    .search-bar select { border-left: 1px solid var(--border); background: #f9fafb; }
+    .btn-sell { background: var(--accent); color: #111; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; text-decoration: none; }
 
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
- --blue:#1266b3;
- --dark:#0b2345;
- --light:#f1f6fc;
- --text:#25344a;
- --muted:#718096;
-}
-body{
- font-family:Arial,"Noto Sans Devanagari",sans-serif;
- background:#fff;color:var(--text);
- line-height:1.6;
-}
-a{text-decoration:none;color:inherit}
-button{cursor:pointer;font:inherit}
-.container{width:92%;max-width:1200px;margin:auto}
+    .container { max-width: 1160px; margin: 18px auto; padding: 0 14px; }
 
-/* HEADER */
-header{
- background:#fff;
- position:sticky;top:0;z-index:100;
- box-shadow:0 2px 15px #0000000c;
-}
-.nav{
- min-height:75px;display:flex;
- align-items:center;justify-content:space-between;
- gap:20px;
-}
-.logo{font-size:21px;font-weight:800;color:var(--dark)}
-.logo span{color:var(--blue)}
-.tagline{font-size:10px;color:var(--muted);letter-spacing:2px}
-.nav-links{display:flex;gap:25px;align-items:center}
-.nav-links a{font-size:14px;font-weight:600}
-.nav-links a:hover{color:var(--blue)}
-.btn{
- display:inline-block;padding:11px 19px;
- background:var(--blue);color:#fff;
- border:0;border-radius:8px;font-weight:700;
- transition:.2s;
-}
-.btn:hover{background:var(--dark);transform:translateY(-2px)}
-.btn-outline{
- background:white;color:var(--blue);
- border:1px solid var(--blue);
-}
-.menu-btn{display:none;background:none;border:0;font-size:25px}
+    /* Category Pills */
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .cat-btn {
+      background: var(--card); border: 1px solid var(--border); padding: 8px 14px;
+      border-radius: 999px; white-space: nowrap; cursor: pointer; font-size: .88rem; font-weight: 600;
+    }
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-/* HERO */
-.hero{
- background:linear-gradient(125deg,#eaf4ff,#f7fbff 55%,#dcecff);
- padding:75px 0 65px;text-align:center;
-}
-.hero-label{
- color:var(--blue);font-size:13px;
- font-weight:700;letter-spacing:2px;
-}
-.hero h1{
- font-size:clamp(30px,5vw,52px);
- color:var(--dark);line-height:1.2;
- margin:15px 0;
-}
-.hero h1 span{color:var(--blue)}
-.hero p{color:var(--muted);margin-bottom:25px}
-.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.search-box{
- max-width:750px;margin:32px auto 0;
- background:white;padding:10px;
- border-radius:12px;display:flex;gap:8px;
- box-shadow:0 8px 30px #173b6415;
-}
-.search-box input{
- flex:1;min-width:0;border:0;outline:0;
- padding:12px;font-size:15px;
-}
+    /* Toolbar */
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .toolbar select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
 
-/* SECTION */
-section{padding:65px 0}
-.section-title{text-align:center;margin-bottom:35px}
-.section-title h2{font-size:27px;color:var(--dark)}
-.section-title p{color:var(--muted);font-size:14px;margin-top:6px}
+    /* Flipkart/OLX Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+    .thumb-wrap { position: relative; height: 165px; background: #e5e7eb; cursor: pointer; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .badge { position: absolute; top: 8px; left: 8px; background: rgba(15,76,129,.92); color: #fff; font-size: .72rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+    .fav-btn { position: absolute; top: 8px; right: 8px; background: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1rem; }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .price { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+    .title { font-weight: 700; font-size: .98rem; }
+    .meta { font-size: .82rem; color: var(--muted); }
+    .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .btn { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--primary); font-weight: 700; font-size: .85rem; cursor: pointer; text-align: center; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); }
 
-/* CATEGORIES */
-.categories{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:16px;
-}
-.category{
- border:1px solid #e6edf5;border-radius:12px;
- padding:24px 12px;text-align:center;
- background:#fff;transition:.25s;
-}
-.category:hover{
- border-color:var(--blue);
- box-shadow:0 8px 24px #1266b31a;
- transform:translateY(-4px);
-}
-.category .emoji{font-size:36px;margin-bottom:8px}
-.category h3{font-size:15px;color:var(--dark)}
-.category small{color:var(--muted)}
+    /* Sell Section */
+    .sell-box { margin-top: 28px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+    .form-grid input, .form-grid select { padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
 
-/* LISTINGS */
-.listing-section{background:var(--light)}
-.filters{
- display:flex;gap:10px;flex-wrap:wrap;
- margin-bottom:25px;
-}
-.filters input,.filters select{
- padding:12px;border:1px solid #dce5ef;
- border-radius:8px;background:#fff;
- flex:1;min-width:145px;outline:none;
-}
-.vehicle-grid{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:20px;
-}
-.vehicle-card{
- background:white;border:1px solid #e5ebf2;
- border-radius:12px;overflow:hidden;
-}
-.vehicle-photo{
- height:180px;background:#eaf1f8;
- display:flex;align-items:center;justify-content:center;
- font-size:55px;
-}
-.vehicle-info{padding:17px}
-.vehicle-info h3{color:var(--dark);font-size:17px}
-.price{font-size:22px;font-weight:800;color:var(--blue);margin:8px 0}
-.vehicle-meta{font-size:12px;color:var(--muted);margin-bottom:14px}
-.empty{
- background:#fff;border-radius:12px;
- padding:45px 15px;text-align:center;
- grid-column:1/-1;
-}
-.empty .icon{font-size:45px}
-.empty h3{color:var(--dark);margin:10px}
-.empty p{color:var(--muted);font-size:14px}
-
-/* SELL */
-.sell-section{background:#fff}
-.sell-box{
- max-width:760px;margin:auto;
- background:#f6f9fd;border:1px solid #e2eaf4;
- padding:30px;border-radius:14px;
-}
-.form-grid{
- display:grid;grid-template-columns:1fr 1fr;
- gap:16px;
-}
-.field label{
- display:block;font-size:13px;
- font-weight:700;margin-bottom:6px;
-}
-.field input,.field select,.field textarea{
- width:100%;padding:12px;
- border:1px solid #d9e2ed;
- border-radius:7px;background:#fff;
- font:inherit;outline:none;
-}
-.field input:focus,.field select:focus,
-.field textarea:focus{border-color:var(--blue)}
-.field.full{grid-column:1/-1}
-.field textarea{min-height:100px;resize:vertical}
-.submit{width:100%;margin-top:20px}
-
-/* BENEFITS */
-.benefits{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:20px;
-}
-.benefit{
- text-align:center;padding:25px;
- background:var(--light);border-radius:12px;
-}
-.benefit .emoji{font-size:32px}
-.benefit h3{font-size:16px;color:var(--dark);margin:10px}
-.benefit p{font-size:13px;color:var(--muted)}
-
-/* FOOTER */
-footer{background:var(--dark);color:white;padding:45px 0 20px}
-.footer-grid{
- display:grid;grid-template-columns:2fr 1fr 1fr;
- gap:35px;
-}
-footer h3{margin-bottom:12px}
-footer p,footer a{font-size:13px;color:#c7d4e5}
-footer a{display:block;margin:7px 0}
-footer a:hover{color:white}
-.copyright{
- border-top:1px solid #ffffff22;
- margin-top:30px;padding-top:18px;
- text-align:center;font-size:12px;color:#aabbd0;
-}
-.whatsapp-float{
- position:fixed;bottom:20px;right:18px;
- width:55px;height:55px;border-radius:50%;
- background:#20b968;color:white;
- display:flex;align-items:center;justify-content:center;
- font-size:26px;box-shadow:0 5px 20px #0003;
- z-index:99;
-}
-
-@media(max-width:750px){
- .nav-links{
- display:none;position:absolute;top:75px;
- left:0;width:100%;background:white;
- padding:20px;flex-direction:column;
- box-shadow:0 8px 15px #0001;
- }
- .nav-links.show{display:flex}
- .menu-btn{display:block}
- .nav .btn{padding:9px 12px;font-size:12px}
- .hero{padding:55px 0}
- .categories{grid-template-columns:repeat(2,1fr);gap:10px}
- .vehicle-grid{grid-template-columns:repeat(2,1fr);gap:10px}
- .vehicle-photo{height:125px}
- .vehicle-info{padding:12px}
- .vehicle-info h3{font-size:14px}
- .price{font-size:18px}
- .benefits{grid-template-columns:1fr}
- .footer-grid{grid-template-columns:1fr}
- .form-grid{grid-template-columns:1fr}
- .field.full{grid-column:auto}
- .sell-box{padding:20px}
- .search-box{flex-wrap:wrap}
- .search-box input{flex-basis:100%}
-}
-@media(max-width:390px){
- .vehicle-grid{grid-template-columns:1fr}
-}
-</style>
+    /* Modal */
+    dialog { border: none; border-radius: 14px; padding: 0; max-width: 520px; width: 94%; margin: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+    dialog::backdrop { background: rgba(0,0,0,.55); }
+    .modal-body { padding: 16px; }
+    .modal-body img { width: 100%; height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 12px; }
+  </style>
 </head>
-
 <body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">CG VEHICLE DEALS <span>Buy • Sell • Trust (Bemetara & CG)</span></div>
+      <div class="search-bar">
+        <input id="q" type="search" placeholder="Gaadi, model ya brand search karein..." />
+        <select id="cityFilter">
+          <option value="">All CG</option>
+          <option value="Bemetara">Bemetara</option>
+          <option value="Durg">Durg</option>
+          <option value="Raipur">Raipur</option>
+          <option value="Bilaspur">Bilaspur</option>
+        </select>
+      </div>
+      <a class="btn-sell" href="#sell-section">+ Gaadi Bechein</a>
+    </div>
+  </header>
 
-<header>
- <div class="container nav">
-  <a href="#" class="brand">
-   <div class="logo">CG <span>VEHICLE DEALS</span></div>
-   <div class="tagline">BUY • SELL • TRUST</div>
-  </a>
+  <main class="container">
+    <div class="cats" id="catBar"></div>
 
-  <nav class="nav-links" id="navLinks">
-   <a href="#home">Home</a>
-   <a href="#categories">Vehicles</a>
-   <a href="#buy">Buy Vehicle</a>
-   <a href="#sell">Sell Vehicle</a>
-   <a href="#contact">Contact</a>
-  </nav>
-
-  <div style="display:flex;gap:10px;align-items:center">
-   <a href="#sell" class="btn">Sell Vehicle</a>
-   <button class="menu-btn" onclick="toggleMenu()">☰</button>
-  </div>
- </div>
-</header>
-
-<main>
-
-<!-- HERO -->
-<section class="hero" id="home">
- <div class="container">
-  <div class="hero-label">CHHATTISGARH'S VEHICLE MARKETPLACE</div>
-  <h1>अपनी पसंद की गाड़ी <span>खरीदें</span><br>या आसानी से बेचें</h1>
-  <p>आपकी गाड़ी, हमारा भरोसा! Buy & Sell Used Vehicles in Chhattisgarh.</p>
-
-  <div class="hero-actions">
-   <a href="#buy" class="btn">🚗 गाड़ी खरीदें</a>
-   <a href="#sell" class="btn btn-outline">＋ गाड़ी बेचें</a>
-  </div>
-
-  <div class="search-box">
-   <input id="mainSearch" type="search"
-    placeholder="गाड़ी का नाम, ब्रांड या मॉडल खोजें...">
-   <button class="btn" onclick="searchVehicles()">Search</button>
-  </div>
- </div>
-</section>
-
-<!-- CATEGORIES -->
-<section id="categories">
- <div class="container">
-  <div class="section-title">
-   <h2>हमारे वाहन | Our Categories</h2>
-   <p>अपनी पसंद की गाड़ी की कैटेगरी चुनें</p>
-  </div>
-
-  <div class="categories">
-   <a class="category" href="#buy" onclick="selectCategory('Bike & Scooter')">
-    <div class="emoji">🏍️</div><h3>Bike & Scooter</h3>
-    <small>दो पहिया वाहन</small>
-   </a>
-   <a class="category" href="#buy" onclick="selectCategory('Car & SUV')">
-    <div class="emoji">🚗</div><h3>Car & SUV</h3>
-    <small>कार और SUV</small>
-   </a>
-   <a class="category" href="#buy" onclick="selectCategory('Tractor')">
-    <div class="emoji">🚜</div><h3>Tractor</h3>
-    <small>कृषि वाहन</small>
-   </a>
-   <a class="category" href="#buy" onclick="selectCategory('Commercial Vehicle')">
-    <div class="emoji">🚚</div><h3>Commercial Vehicle</h3>
-    <small>व्यावसायिक वाहन</small>
-   </a>
-   <a class="category" href="#buy" onclick="selectCategory('Loading Auto')">
-    <div class="emoji">🛺</div><h3>Loading Auto</h3>
-    <small>लोडिंग ऑटो</small>
-   </a>
-   <a class="category" href="#buy" onclick="selectCategory('Other Vehicles')">
-    <div class="emoji">🚐</div><h3>Other Vehicles</h3>
-    <small>अन्य वाहन</small>
-   </a>
-  </div>
- </div>
-</section>
-
-<!-- BUY -->
-<section class="listing-section" id="buy">
- <div class="container">
-  <div class="section-title">
-   <h2>गाड़ी खरीदें | Buy Vehicles</h2>
-   <p>छत्तीसगढ़ में उपलब्ध वाहनों को खोजें</p>
-  </div>
-
-  <div class="filters">
-   <input id="filterSearch" placeholder="गाड़ी खोजें...">
-   <select id="filterCategory">
-    <option value="">सभी कैटेगरी</option>
-    <option>Bike & Scooter</option>
-    <option>Car & SUV</option>
-    <option>Tractor</option>
-    <option>Commercial Vehicle</option>
-    <option>Loading Auto</option>
-    <option>Other Vehicles</option>
-   </select>
-   <select id="filterDistrict">
-    <option value="">सभी जिले</option>
-    <option>Bemetara</option>
-    <option>Raipur</option>
-    <option>Durg</option>
-    <option>Bilaspur</option>
-    <option>Balod</option>
-    <option>Kabirdham</option>
-    <option>Rajnandgaon</option>
-    <option>Baloda Bazar</option>
-   </select>
-   <button class="btn" onclick="searchVehicles()">खोजें</button>
-  </div>
-
-  <div class="vehicle-grid" id="vehicleGrid">
-   <div class="empty">
-    <div class="icon">🚘</div>
-    <h3>अभी कोई गाड़ी उपलब्ध नहीं है</h3>
-    <p>नई गाड़ियों की जानकारी जल्द उपलब्ध होगी।</p>
-    <a href="#sell" class="btn" style="margin-top:15px">अपनी गाड़ी बेचें</a>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- SELL -->
-<section class="sell-section" id="sell">
- <div class="container">
-  <div class="section-title">
-   <h2>गाड़ी बेचें | Sell Your Vehicle</h2>
-   <p>अपनी गाड़ी की जानकारी भरें और हमें WhatsApp करें।</p>
-  </div>
-
-  <div class="sell-box">
-   <form id="sellForm">
-    <div class="form-grid">
-
-     <div class="field">
-      <label>आपका नाम *</label>
-      <input id="sellerName" required placeholder="अपना नाम लिखें">
-     </div>
-
-     <div class="field">
-      <label>मोबाइल नंबर *</label>
-      <input id="sellerMobile" type="tel" required
-       pattern="[0-9]{10}" maxlength="10"
-       placeholder="10 अंकों का नंबर">
-     </div>
-
-     <div class="field">
-      <label>गाड़ी का प्रकार *</label>
-      <select id="vehicleCategory" required>
-       <option value="">गाड़ी चुनें</option>
-       <option>Bike & Scooter</option>
-       <option>Car & SUV</option>
-       <option>Tractor</option>
-       <option>Commercial Vehicle</option>
-       <option>Loading Auto</option>
-       <option>Other Vehicles</option>
+    <div class="toolbar">
+      <div id="countText" class="meta"></div>
+      <select id="sortBy">
+        <option value="new">Latest</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
       </select>
-     </div>
-
-     <div class="field">
-      <label>गाड़ी का ब्रांड और मॉडल *</label>
-      <input id="vehicleModel" required placeholder="जैसे Mahindra Bolero">
-     </div>
-
-     <div class="field">
-      <label>निर्माण वर्ष *</label>
-      <input id="vehicleYear" type="number" min="1950"
-       max="2027" required placeholder="जैसे 2022">
-     </div>
-
-     <div class="field">
-      <label>कीमत (₹) *</label>
-      <input id="vehiclePrice" type="number" min="1"
-       required placeholder="अपनी कीमत लिखें">
-     </div>
-
-     <div class="field">
-      <label>कितने किलोमीटर चली है?</label>
-      <input id="vehicleKm" type="number" min="0" placeholder="जैसे 35000">
-     </div>
-
-     <div class="field">
-      <label>ईंधन प्रकार</label>
-      <select id="vehicleFuel">
-       <option value="">चुनें</option>
-       <option>Petrol</option><option>Diesel</option>
-       <option>CNG</option><option>Electric</option>
-       <option>Other</option>
-      </select>
-     </div>
-
-     <div class="field">
-      <label>जिला *</label>
-      <input id="vehicleDistrict" required placeholder="जैसे Bemetara">
-     </div>
-
-     <div class="field">
-      <label>गाँव / शहर *</label>
-      <input id="vehicleCity" required placeholder="अपना गाँव या शहर">
-     </div>
-
-     <div class="field full">
-      <label>गाड़ी की स्थिति और अन्य जानकारी</label>
-      <textarea id="vehicleDescription"
-       placeholder="गाड़ी की स्थिति, विशेषताएँ और अन्य जानकारी लिखें"></textarea>
-     </div>
-
-     <div class="field full">
-      <label>फोटो भेजने की जानकारी</label>
-      <p style="font-size:12px;color:#718096">
-       WhatsApp पर गाड़ी की 3 से 10 साफ तस्वीरें भी भेजें।
-      </p>
-     </div>
-
     </div>
 
-    <button type="submit" class="btn submit">
-     WhatsApp पर गाड़ी बेचने का आवेदन भेजें →
-    </button>
-   </form>
-  </div>
- </div>
-</section>
+    <section class="grid" id="vehicleGrid"></section>
 
-<!-- BENEFITS -->
-<section>
- <div class="container">
-  <div class="section-title">
-   <h2>हमें क्यों चुनें?</h2>
-   <p>Why Choose CG Vehicle Deals</p>
-  </div>
-  <div class="benefits">
-   <div class="benefit">
-    <div class="emoji">🤝</div>
-    <h3>आसान खरीद-बिक्री</h3>
-    <p>एक ही प्लेटफॉर्म पर खरीददार और विक्रेता।</p>
-   </div>
-   <div class="benefit">
-    <div class="emoji">📍</div>
-    <h3>लोकल वाहन</h3>
-    <p>छत्तीसगढ़ के शहरों और गाँवों की गाड़ियाँ।</p>
-   </div>
-   <div class="benefit">
-    <div class="emoji">📱</div>
-    <h3>सीधा संपर्क</h3>
-    <p>WhatsApp और फोन के जरिए संपर्क करें।</p>
-   </div>
-  </div>
- </div>
-</section>
+    <section class="sell-box" id="sell-section">
+      <h2>Gaadi Bechein | Sell Your Vehicle</h2>
+      <p class="meta">Details bhar kar direct WhatsApp par inquiry bhejein.</p>
+      <form id="sellForm" class="form-grid">
+        <input required name="name" placeholder="Aapka Naam *" />
+        <input required name="phone" pattern="[0-9]{10}" placeholder="10-digit Mobile Number *" />
+        <select required name="category">
+          <option value="">Vehicle Type *</option>
+          <option>Bike & Scooter</option>
+          <option>Car & SUV</option>
+          <option>Tractor</option>
+          <option>Commercial Vehicle</option>
+          <option>Loading Auto</option>
+          <option>Other Vehicles</option>
+        </select>
+        <input required name="model" placeholder="Model & Year (e.g. Splendor 2021) *" />
+        <input name="price" type="number" placeholder="Expected Price (₹)" />
+        <input name="city" placeholder="City (e.g. Bemetara)" />
+        <button class="btn btn-primary" type="submit">WhatsApp par Bhejein</button>
+      </form>
+    </section>
+  </main>
 
-</main>
+  <dialog id="detailModal">
+    <div class="modal-body" id="modalContent"></div>
+  </dialog>
 
-<!-- FOOTER -->
-<footer id="contact">
- <div class="container">
-  <div class="footer-grid">
-   <div>
-    <h3>CG VEHICLE DEALS</h3>
-    <p>छत्तीसगढ़ में पुरानी गाड़ियों की खरीद-बिक्री का डिजिटल प्लेटफॉर्म।</p>
-    <p style="margin-top:12px">BUY • SELL • TRUST</p>
-   </div>
-   <div>
-    <h3>Quick Links</h3>
-    <a href="#home">Home</a>
-    <a href="#buy">Buy Vehicle</a>
-    <a href="#sell">Sell Vehicle</a>
-    <a href="#categories">Categories</a>
-   </div>
-   <div>
-    <h3>Contact</h3>
-    <a href="#sell">Sell Your Vehicle</a>
-    <a href="mailto:contact@cgvehicledeals.com">Email Us</a>
-    <p>Chhattisgarh, India</p>
-   </div>
-  </div>
-  <div class="copyright">
-   © <span id="year"></span> CG VEHICLE DEALS. All Rights Reserved.
-  </div>
- </div>
-</footer>
+  <script>
+    const WHATSAPP_NUMBER = "919999999999"; // Apna 91 + 10-digit WhatsApp number daalein
+    const CATEGORIES = ["All", "Bike & Scooter", "Car & SUV", "Tractor", "Commercial Vehicle", "Loading Auto", "Other Vehicles"];
 
-<a class="whatsapp-float" href="#" id="whatsappLink"
- aria-label="WhatsApp">☏</a>
+    // Baad mein is array ko Google Sheets / Supabase JSON fetch se replace kar sakte hain
+    const VEHICLES = [
+      { id: 1, title: "Hero Splendor Plus", category: "Bike & Scooter", price: 54000, year: 2021, km: "22,000 km", city: "Bemetara", verified: true, img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800", desc: "Single owner, insurance valid, finance available." },
+      { id: 2, title: "Mahindra Bolero Pickup", category: "Commercial Vehicle", price: 585000, year: 2020, km: "68,000 km", city: "Raipur", verified: true, img: "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=800", desc: "Good tyres, RTO papers clear." },
+      { id: 3, title: "Mahindra 575 DI XP Plus", category: "Tractor", price: 490000, year: 2022, km: "1,100 hrs", city: "Durg", verified: false, img: "https://images.unsplash.com/photo-1592805723127-29373f054d7a?w=800", desc: "Kheti ke liye ready, inspection allowed." }
+    ];
 
-<script>
-/*
-  IMPORTANT:
-  Replace these X characters with your WhatsApp number.
-  Example: 919876543210 (without + sign)
-*/
-const ADMIN_WHATSAPP = "91XXXXXXXXXX";
+    let activeCat = "All";
+    let savedIds = JSON.parse(localStorage.getItem("cg_saved") || "[]");
 
-// No demo vehicles are shown.
-// Real vehicle listings will be connected through Supabase later.
-const vehicles = [];
+    const catBar = document.getElementById("catBar");
+    const grid = document.getElementById("vehicleGrid");
+    const qInput = document.getElementById("q");
+    const cityFilter = document.getElementById("cityFilter");
+    const sortBy = document.getElementById("sortBy");
+    const modal = document.getElementById("detailModal");
 
-function toggleMenu(){
- document.getElementById("navLinks").classList.toggle("show");
-}
+    function renderCats() {
+      catBar.innerHTML = CATEGORIES.map(c =>
+        `<button class="cat-btn ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      catBar.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; render(); });
+    }
 
-document.querySelectorAll(".nav-links a").forEach(link=>{
- link.addEventListener("click",()=>{
-  document.getElementById("navLinks").classList.remove("show");
- });
-});
+    function fmtINR(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
 
-function selectCategory(category){
- document.getElementById("filterCategory").value=category;
- searchVehicles();
-}
+    function render() {
+      renderCats();
+      const q = qInput.value.trim().toLowerCase();
+      const city = cityFilter.value;
+      let list = VEHICLES.filter(v =>
+        (activeCat === "All" || v.category === activeCat) &&
+        (!city || v.city === city) &&
+        (!q || `${v.title} ${v.category} ${v.city}`.toLowerCase().includes(q))
+      );
 
-function searchVehicles(){
- const query=document.getElementById("mainSearch").value ||
-              document.getElementById("filterSearch").value;
- const category=document.getElementById("filterCategory").value;
- const district=document.getElementById("filterDistrict").value;
+      if (sortBy.value === "low") list.sort((a, b) => a.price - b.price);
+      if (sortBy.value === "high") list.sort((a, b) => b.price - a.price);
 
- document.getElementById("filterSearch").value=query;
+      document.getElementById("countText").textContent = `${list.length} vehicles available`;
 
- const results=vehicles.filter(v=>{
-  const matchQuery=(v.title+" "+v.brand+" "+v.model)
-   .toLowerCase().includes(query.toLowerCase());
-  const matchCategory=!category||v.category===category;
-  const matchDistrict=!district||
-   v.district.toLowerCase()===district.toLowerCase();
-  return matchQuery&&matchCategory&&matchDistrict;
- });
+      if (!list.length) {
+        grid.innerHTML = `<div class="sell-box" style="grid-column:1/-1;text-align:center;">Is filter mein koi gaadi nahi mili.</div>`;
+        return;
+      }
 
- const grid=document.getElementById("vehicleGrid");
+      grid.innerHTML = list.map(v => {
+        const isSaved = savedIds.includes(v.id);
+        const waText = encodeURIComponent(`Namaste CG Vehicle Deals, mujhe ${v.title} (${fmtINR(v.price)}, ${v.city}) ki jaankari chahiye.`);
+        return `
+          <article class="card">
+            <div class="thumb-wrap" onclick="openModal(${v.id})">
+              <img src="${v.img}" alt="${v.title}" loading="lazy" />
+              <span class="badge">${v.verified ? "Verified Deal" : v.category}</span>
+              <button class="fav-btn" onclick="event.stopPropagation();toggleSave(${v.id})" title="Save">${isSaved ? "❤️" : "🤍"}</button>
+            </div>
+            <div class="card-body">
+              <div class="price">${fmtINR(v.price)}</div>
+              <div class="title">${v.title}</div>
+              <div class="meta">${v.year} • ${v.km} • ${v.city}</div>
+              <div class="card-actions">
+                <button class="btn btn-outline" onclick="openModal(${v.id})">Details</button>
+                <a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}">WhatsApp</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
 
- if(!results.length){
-  grid.innerHTML=`<div class="empty">
-   <div class="icon">🚘</div>
-   <h3>अभी कोई गाड़ी उपलब्ध नहीं है</h3>
-   <p>इस कैटेगरी में फिलहाल कोई लिस्टिंग नहीं मिली।</p>
-   <a href="#sell" class="btn" style="margin-top:15px">गाड़ी बेचें</a>
-  </div>`;
-  return;
- }
+    window.toggleSave = (id) => {
+      savedIds = savedIds.includes(id) ? savedIds.filter(x => x !== id) : [...savedIds, id];
+      localStorage.setItem("cg_saved", JSON.stringify(savedIds));
+      render();
+    };
 
- grid.innerHTML=results.map(v=>`
-  <article class="vehicle-card">
-   <div class="vehicle-photo">🚗</div>
-   <div class="vehicle-info">
-    <h3>${escapeHTML(v.title)}</h3>
-    <div class="price">₹${Number(v.price).toLocaleString("en-IN")}</div>
-    <div class="vehicle-meta">
-     ${escapeHTML(v.year)} • ${escapeHTML(v.km)} KM • ${escapeHTML(v.district)}
-    </div>
-    <a class="btn" href="${v.url}">View Details</a>
-   </div>
-  </article>`).join("");
-}
+    window.openModal = (id) => {
+      const v = VEHICLES.find(x => x.id === id);
+      if (!v) return;
+      const waText = encodeURIComponent(`Namaste, ${v.title} (${fmtINR(v.price)}) ke baare mein baat karni hai.`);
+      document.getElementById("modalContent").innerHTML = `
+        <img src="${v.img}" alt="${v.title}" />
+        <h3>${v.title} — ${fmtINR(v.price)}</h3>
+        <p class="meta" style="margin:6px 0">${v.category} • ${v.year} • ${v.km} • ${v.city}</p>
+        <p style="margin-bottom:14px">${v.desc}</p>
+        <div style="display:flex;gap:10px">
+          <a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}">WhatsApp Enquiry</a>
+          <button class="btn btn-outline" onclick="document.getElementById('detailModal').close()">Band Karein</button>
+        </div>
+      `;
+      modal.showModal();
+    };
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
-}
+    document.getElementById("sellForm").onsubmit = (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target).entries());
+      const msg = encodeURIComponent(
+        `Nayi Gaadi Sell Request:\nNaam: ${d.name}\nPhone: ${d.phone}\nType: ${d.category}\nModel: ${d.model}\nPrice: ${d.price || "N/A"}\nCity: ${d.city || "CG"}`
+      );
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+    };
 
-document.getElementById("sellForm").addEventListener("submit",function(e){
- e.preventDefault();
-
- if(!/^[0-9]{10}$/.test(document.getElementById("sellerMobile").value)){
-  alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें।");
-  return;
- }
-
- if(!/^91[0-9]{10}$/.test(ADMIN_WHATSAPP)){
-  alert("पहले कोड में अपना सही WhatsApp नंबर सेट करें।");
-  return;
- }
-
- const data={
-  name:document.getElementById("sellerName").value,
-  mobile:document.getElementById("sellerMobile").value,
-  category:document.getElementById("vehicleCategory").value,
-  model:document.getElementById("vehicleModel").value,
-  year:document.getElementById("vehicleYear").value,
-  price:document.getElementById("vehiclePrice").value,
-  km:document.getElementById("vehicleKm").value||"नहीं बताया",
-  fuel:document.getElementById("vehicleFuel").value||"नहीं बताया",
-  district:document.getElementById("vehicleDistrict").value,
-  city:document.getElementById("vehicleCity").value,
-  description:document.getElementById("vehicleDescription").value
- };
-
- const message=`*CG VEHICLE DEALS - NEW VEHICLE SELL REQUEST*
-
-*Seller:* ${data.name}
-*Mobile:* ${data.mobile}
-*Category:* ${data.category}
-*Model:* ${data.model}
-*Year:* ${data.year}
-*Expected Price:* ₹${data.price}
-*Kilometres:* ${data.km}
-*Fuel:* ${data.fuel}
-*District:* ${data.district}
-*City/Village:* ${data.city}
-*Description:* ${data.description}
-
-Please contact me regarding this vehicle listing.`;
-
- window.open(
-  "https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(message),
-  "_blank"
- );
-});
-
-document.getElementById("year").textContent=new Date().getFullYear();
-
-document.getElementById("whatsappLink").href=
- "https://wa.me/"+ADMIN_WHATSAPP;
-</script>
-
+    [qInput, cityFilter, sortBy].forEach(el => el.addEventListener("input", render));
+    render();
+  </script>
 </body>
 </html>

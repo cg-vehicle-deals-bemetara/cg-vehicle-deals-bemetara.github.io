@@ -63,7 +63,7 @@
 
     .panel-box { margin-top: 24px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
-    .form-grid input, .form-grid select { padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
+    .form-grid input, .form-grid select, .form-grid textarea { padding: 10px; border: 1px solid var(--border); border-radius: 8px; width: 100%; }
 
     dialog { border: none; border-radius: 14px; padding: 0; max-width: 540px; width: 94%; margin: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
     dialog::backdrop { background: rgba(0,0,0,.55); }
@@ -109,7 +109,7 @@
 
     <section class="panel-box" id="sell-section">
       <h2>Gaadi Bechein | Sell Your Vehicle</h2>
-      <p class="meta">Details bhar kar direct WhatsApp par inquiry bhejein.</p>
+      <p class="meta">Details aur 1–5 photos upload karein. Aapke approve karne ke baad listing live hogi.</p>
       <form id="sellForm" class="form-grid">
         <input required name="name" placeholder="Aapka Naam *" />
         <input required name="phone" pattern="[0-9]{10}" placeholder="10-digit Mobile Number *" />
@@ -122,11 +122,17 @@
           <option>Loading Auto</option>
           <option>Other Vehicles</option>
         </select>
-        <input required name="model" placeholder="Model & Year (e.g. Splendor 2021) *" />
-        <input name="price" type="number" placeholder="Expected Price (₹)" />
+        <input required name="model" placeholder="Model & Year (e.g. Mahindra Alfa Plus 2022) *" />
+        <input name="vehicleNo" placeholder="Vehicle No. (e.g. CG04N X6249)" />
+        <input name="year" placeholder="Year (e.g. 2022)" />
+        <input name="km" placeholder="KM / Hrs (e.g. 32,975 km)" />
+        <input required name="price" type="number" placeholder="Expected Price (₹) *" />
         <input name="city" placeholder="City (e.g. Bemetara)" />
-        <button class="btn btn-primary" type="submit">WhatsApp par Bhejein</button>
+        <input type="file" name="photos" accept="image/*" multiple required />
+        <textarea name="desc" rows="2" placeholder="RC, Insurance, Condition details..." style="grid-column:1/-1"></textarea>
+        <button id="submitBtn" class="btn btn-primary" type="submit" style="grid-column:1/-1">Submit for Approval</button>
       </form>
+      <p id="sellStatus" class="meta" style="margin-top:10px;"></p>
     </section>
   </main>
 
@@ -135,9 +141,12 @@
   </dialog>
 
   <script>
-    const WHATSAPP_NUMBER = "919999999999"; // Apna 91 + 10-digit WhatsApp number daalein
-    // Apni Published Google Sheet CSV URL yahan paste karein:
-    const SHEET_CSV_URL = "";
+    const WHATSAPP_NUMBER = "919999999999"; // Apna 91 + 10-digit WhatsApp number
+    const SHEET_CSV_URL = ""; // Published Google Sheet CSV URL
+    const CLOUD_NAME = ""; // Cloudinary Cloud Name
+    const UPLOAD_PRESET = ""; // Cloudinary Unsigned Upload Preset
+    const APPS_SCRIPT_URL = ""; // Google Apps Script Web App URL
+
     const CATEGORIES = ["All", "Bike & Scooter", "Car & SUV", "Tractor", "Commercial Vehicle", "Loading Auto", "Other Vehicles"];
 
     const FALLBACK_VEHICLES = [
@@ -150,10 +159,7 @@
         km: "22,000 km",
         city: "Bemetara",
         verified: true,
-        imgs: [
-          "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800",
-          "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800"
-        ],
+        imgs: ["https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800"],
         desc: "Single owner, insurance valid, finance available."
       }
     ];
@@ -169,7 +175,6 @@
     const sortBy = document.getElementById("sortBy");
     const modal = document.getElementById("detailModal");
 
-    // Simple CSV parser (handles quoted values)
     function parseCSV(text) {
       const rows = [];
       let row = [], cur = "", inQuotes = false;
@@ -313,13 +318,59 @@
       el.classList.add("active");
     };
 
-    document.getElementById("sellForm").onsubmit = (e) => {
+    async function uploadToCloudinary(files) {
+      const urls = [];
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", UPLOAD_PRESET);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+          method: "POST",
+          body: fd
+        });
+        const json = await res.json();
+        if (json.secure_url) urls.push(json.secure_url);
+      }
+      return urls.join("|");
+    }
+
+    document.getElementById("sellForm").onsubmit = async (e) => {
       e.preventDefault();
-      const d = Object.fromEntries(new FormData(e.target).entries());
-      const msg = encodeURIComponent(
-        `Nayi Gaadi Sell Request:\nNaam: ${d.name}\nPhone: ${d.phone}\nType: ${d.category}\nModel: ${d.model}\nPrice: ${d.price || "N/A"}\nCity: ${d.city || "CG"}`
-      );
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+      const form = e.target;
+      const btn = document.getElementById("submitBtn");
+      const status = document.getElementById("sellStatus");
+      const files = Array.from(form.photos.files || []).slice(0, 5);
+      const d = Object.fromEntries(new FormData(form).entries());
+
+      if (!CLOUD_NAME || !UPLOAD_PRESET || !APPS_SCRIPT_URL) {
+        const msg = encodeURIComponent(
+          `Nayi Gaadi Sell Request:\nNaam: ${d.name}\nPhone: ${d.phone}\nType: ${d.category}\nModel: ${d.model}\nNo: ${d.vehicleNo || "-"}\nPrice: ${d.price || "N/A"}\nCity: ${d.city || "CG"}`
+        );
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+        status.textContent = "Cloudinary / Apps Script abhi set nahi hai, isliye WhatsApp par bheja gaya.";
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        status.textContent = "Photos upload ho rahi hain...";
+        const imgUrls = await uploadToCloudinary(files);
+
+        status.textContent = "Details approval queue mein bheji ja rahi hain...";
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...d, imgs: imgUrls })
+        });
+
+        status.textContent = "Submitted! Aapke approve karne ke baad gaadi website par live hogi.";
+        form.reset();
+      } catch (err) {
+        status.textContent = "Upload mein dikkat aayi. Kripya dubara try karein.";
+      } finally {
+        btn.disabled = false;
+      }
     };
 
     [qInput, cityFilter, sortBy].forEach(el => el.addEventListener("input", render));
